@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIS Window Films - Cotizador de Película y Vidrios</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation / Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-badge">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>SIS WINDOW FILMS</h1>
+                    <span class="tagline">Cotizador & Optimizador Profesional de Película</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="btnExportSummary">
+                    <i class="fa-solid fa-file-export"></i> Exportar Resumen
+                </button>
+                <button class="btn btn-primary" id="btnCalculateTop">
+                    <i class="fa-solid fa-calculator"></i> Calcular Cotización
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout Split -->
+        <main class="app-main">
+            <!-- Left Column: Inputs & Config -->
+            <section class="panel-column inputs-column">
+                
+                <!-- Quick Import / Dropzone Header -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-cloud-arrow-up"></i> Carga Rápida de Medidas</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="dropzone-grid">
+                            <!-- Excel Dropzone -->
+                            <div class="dropzone" id="excelDropzone">
+                                <i class="fa-solid fa-file-excel drop-icon excel"></i>
+                                <span>Arrastra o selecciona archivo <strong>Excel / CSV</strong></span>
+                                <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" hidden>
+                            </div>
+                            <!-- Photo OCR Dropzone -->
+                            <div class="dropzone" id="ocrDropzone">
+                                <i class="fa-solid fa-camera drop-icon photo"></i>
+                                <span>Arrastra <strong>Foto de Medidas a mano</strong> (OCR)</span>
+                                <input type="file" id="ocrFileInput" accept="image/*" hidden>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Glass Items Table Card -->
+                <div class="card glass-card">
+                    <div class="card-header space-between">
+                        <h2><i class="fa-solid fa-border-all"></i> Medidas de Vidrios & Ventanas</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-secondary" id="btnAddRow">
+                                <i class="fa-solid fa-plus"></i> Añadir Vidrio
+                            </button>
+                            <button class="btn btn-sm btn-ghost danger-ghost" id="btnClearRows">
+                                <i class="fa-solid fa-trash-can"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body padding-0">
+                        <div class="table-responsive">
+                            <table class="glass-table" id="itemsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 25%;">Etiqueta / Vidrio</th>
+                                        <th style="width: 15%;">Ancho (cm)</th>
+                                        <th style="width: 15%;">Alto (cm)</th>
+                                        <th style="width: 12%;">Cant.</th>
+                                        <th style="width: 23%;">Orientación Película</th>
+                                        <th style="width: 10%; text-align: center;">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="itemsTbody">
+                                    <!-- Dynamic rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parameters & Roll Settings -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Configuración de Rollos & Tolerancias</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="config-grid">
+                            <!-- Roll Widths -->
+                            <div class="config-group full-width">
+                                <label class="label-title">Anchos de Rollo a Comparar:</label>
+                                <div class="checkbox-group" id="rollWidthsCheckboxes">
+                                    <label class="chip-checkbox">
+                                        <input type="checkbox" value="0.91" checked> 0.91 m (36")
+                                    </label>
+                                    <label class="chip-checkbox">
+                                        <input type="checkbox" value="1.22" checked> 1.22 m (48")
+                                    </label>
+                                    <label class="chip-checkbox">
+                                        <input type="checkbox" value="1.52" checked> 1.52 m (60")
+                                    </label>
+                                    <label class="chip-checkbox">
+                                        <input type="checkbox" value="1.83" checked> 1.83 m (72")
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Cut Tolerance -->
+                            <div class="config-group">
+                                <label for="cutTolerance">Tolerancia de Corte (cm):</label>
+                                <div class="input-with-suffix">
+                                    <input type="number" id="cutTolerance" value="2.5" step="0.5" min="0">
+                                    <span class="suffix">cm</span>
+                                </div>
+                                <small class="help-text">Se añade únicamente al corte a lo largo del rollo.</small>
+                            </div>
+
+                            <!-- Splicing Overlap -->
+                            <div class="config-group">
+                                <label for="splicingOverlap">Traslape de Empalme (cm):</label>
+                                <div class="input-with-suffix">
+                                    <input type="number" id="splicingOverlap" value="2.0" step="0.5" min="0">
+                                    <span class="suffix">cm</span>
+                                </div>
+                                <small class="help-text">Se resta del ancho útil de tiras adicionales.</small>
+                            </div>
+
+                            <!-- Combine Option -->
+                            <div class="config-group full-width">
+                                <label class="switch-container">
+                                    <input type="checkbox" id="chkCombineRolls" checked>
+                                    <span class="switch-slider"></span>
+                                    <span class="switch-label">Evaluar combinación óptima de anchos de rollo en la misma cotización</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary btn-block btn-lg" id="btnCalculate">
+                                <i class="fa-solid fa-calculator"></i> CALCULAR TOTALES Y COMPARATIVA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Column: Results & Comparisons -->
+            <section class="panel-column results-column">
+                
+                <!-- Welcome / Empty State -->
+                <div class="card glass-card empty-state" id="emptyState">
+                    <i class="fa-solid fa-chart-pie empty-icon"></i>
+                    <h3>Listo para Cotizar</h3>
+                    <p>Ingresa o carga las medidas de los vidrios en el panel izquierdo y presiona <strong>Calcular Cotización</strong> para visualizar el desglose de $m^2$ de superficie, $m^2$ de película y metros lineales requeridos.</p>
+                </div>
+
+                <!-- KPI Summary Cards -->
+                <div class="kpi-grid hidden" id="kpiGrid">
+                    <div class="kpi-card surface">
+                        <div class="kpi-icon"><i class="fa-solid fa-vector-square"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-title">SUPERFICIE NETA VIDRIOS</span>
+                            <span class="kpi-value" id="kpiSurfaceNet">0.00 <small>m²</small></span>
+                            <span class="kpi-sub">Área real instalada</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card film">
+                        <div class="kpi-icon"><i class="fa-solid fa-scroll"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-title">PELÍCULA REQUERIDA (MEJOR ROLLO)</span>
+                            <span class="kpi-value" id="kpiFilmTotal">0.00 <small>m²</small></span>
+                            <span class="kpi-sub" id="kpiBestRollName">Rollo 1.52m</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card meters">
+                        <div class="kpi-icon"><i class="fa-solid fa-ruler-combined"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-title">METROS LINEALES ROLLO</span>
+                            <span class="kpi-value" id="kpiLinearMeters">0.00 <small>m</small></span>
+                            <span class="kpi-sub">A pedir del almacén</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card waste">
+                        <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-title">MERMA / DESPERDICIO</span>
+                            <span class="kpi-value" id="kpiWastePct">0.0 <small>%</small></span>
+                            <span class="kpi-sub" id="kpiWasteM2">0.00 m² mermas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Table Card -->
+                <div class="card glass-card hidden" id="comparisonCard">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-table-columns"></i> Comparativa de Anchos de Rollo</h2>
+                    </div>
+                    <div class="card-body padding-0">
+                        <div class="table-responsive">
+                            <table class="glass-table comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ancho de Rollo</th>
+                                        <th>Metros Lineales Requeridos</th>
+                                        <th>$m^2$ Película Total</th>
+                                        <th>$m^2$ Superficie Vidrios</th>
+                                        <th>Merma / Desperdicio</th>
+                                        <th>Recomendación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparisonTbody">
+                                    <!-- Dynamic comparisons -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Combined Option Card -->
+                <div class="card glass-card hidden" id="combinedCard">
+                    <div class="card-header highlight-header">
+                        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Estrategia Combinada Óptima de Anchos</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="combined-summary-bar">
+                            <div class="combined-kpi">
+                                <span>Metros Lineales Totales:</span>
+                                <strong id="combinedTotalMeters">0.00 m</strong>
+                            </div>
+                            <div class="combined-kpi">
+                                <span>Película Total:</span>
+                                <strong id="combinedTotalFilm">0.00 m²</strong>
+                            </div>
+                            <div class="combined-kpi">
+                                <span>Merma Combinada:</span>
+                                <strong id="combinedWastePct">0.0%</strong>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-pills" id="combinedRollBreakdown">
+                            <!-- Pills for breakdown per roll -->
+                        </div>
+
+                        <h4 class="sub-title margin-top-15">Asignación Sugerida por Vidrio:</h4>
+                        <div class="table-responsive">
+                            <table class="glass-table sub-table">
+                                <thead>
+                                    <tr>
+                                        <th>Vidrio / Ventana</th>
+                                        <th>Rollo Asignado</th>
+                                        <th>Metros Lineales</th>
+                                        <th>Película m²</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="combinedAssignmentsTbody">
+                                    <!-- Dynamic assignments -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Layout Layout Preview Card -->
+                <div class="card glass-card hidden" id="previewCard">
+                    <div class="card-header space-between">
+                        <h2><i class="fa-solid fa-eye"></i> Previsualización de Esquema de Cortes</h2>
+                        <select id="previewRollSelect" class="form-select-sm">
+                            <!-- Roll width options -->
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div class="roll-canvas-container" id="canvasContainer">
+                            <div class="roll-canvas" id="rollCanvas">
+                                <!-- Dynamic strips preview -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay hidden" id="exportModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-quote-left"></i> Resumen de Cotización - SIS Window Films</h3>
+                <button class="modal-close" id="btnCloseModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="exportTextarea" readonly class="export-textarea"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btnCopyExport">
+                    <i class="fa-solid fa-copy"></i> Copiar al Portapapeles
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
